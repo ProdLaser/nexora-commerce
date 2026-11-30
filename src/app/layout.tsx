@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+
 import "./globals.css";
+import "./commerce.css";
 
 export const metadata: Metadata = {
   title: "NEXORA | 欲しいものが、ここにある。",
@@ -14,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja">
+    <html lang="ja" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   ArrowRight,
   ShoppingBag,
@@ -12,21 +14,52 @@ import {
 import Link from "next/link";
 
 import ProductVisual from "@/components/ProductVisual";
-import { products, formatPrice } from "@/lib/products";
 
-import {
-  useStore,
-  addToCart,
-  removeFromCart,
-  deleteFromCart,
-} from "@/lib/store";
+import { formatPrice } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog-context";
+import { useStore } from "@/lib/store";
 
 type Props = {
   onClose: () => void;
 };
 
 export default function CartDrawer({ onClose }: Props) {
-  const { cart, cartCount, cartTotal } = useStore();
+  const { products } = useCatalog();
+
+  const {
+    cart,
+    cartCount,
+    cartTotal,
+    addToCart,
+    removeFromCart,
+    deleteFromCart,
+  } = useStore();
+
+  const [message, setMessage] = useState("");
+
+  const cartProducts = products.filter(
+    (product) => (cart[product.id] ?? 0) > 0
+  );
+
+  function handleIncrease(id: number) {
+    if (addToCart(id)) {
+      setMessage("");
+    } else {
+      setMessage(
+        "購入可能な在庫数を超えています。"
+      );
+    }
+  }
+
+  function handleDecrease(id: number) {
+    removeFromCart(id);
+    setMessage("");
+  }
+
+  function handleDelete(id: number) {
+    deleteFromCart(id);
+    setMessage("");
+  }
 
   return (
     <aside
@@ -36,11 +69,15 @@ export default function CartDrawer({ onClose }: Props) {
     >
       <div className="drawer-header">
         <div>
-          <div className="section-kicker">YOUR BAG</div>
+          <div className="section-kicker">
+            YOUR BAG
+          </div>
+
           <h2>カート ({cartCount})</h2>
         </div>
 
         <button
+          type="button"
           className="close-button"
           aria-label="カートを閉じる"
           onClick={onClose}
@@ -50,56 +87,93 @@ export default function CartDrawer({ onClose }: Props) {
       </div>
 
       <div className="cart-items">
-        {cartCount === 0 ? (
+        {cartProducts.length === 0 ? (
           <div className="empty-cart">
-            <ShoppingBag size={45} strokeWidth={1.3} />
-            <p>カートに商品がありません。</p>
+            <ShoppingBag
+              size={45}
+              strokeWidth={1.3}
+            />
+
+            <p>
+              カートに商品がありません。
+            </p>
           </div>
         ) : (
-          products
-            .filter(
-              (product) => (cart[product.id] ?? 0) > 0
-            )
-            .map((product) => (
-              <div className="cart-item" key={product.id}>
+          cartProducts.map((product) => {
+            const quantity =
+              cart[product.id] ?? 0;
+
+            const stockLimit =
+              quantity >= product.stock;
+
+            const subtotal =
+              product.price * quantity;
+
+            return (
+              <div
+                className="cart-item"
+                key={product.id}
+              >
                 <Link
                   href={`/products/${product.id}`}
                   className="cart-item-image"
-                  style={{ backgroundColor: product.color }}
+                  style={{
+                    backgroundColor: product.color,
+                  }}
                   onClick={onClose}
                   aria-label={product.name}
                 >
-                  <ProductVisual visual={product.visual} />
+                  <ProductVisual
+                    visual={product.visual}
+                  />
                 </Link>
 
                 <div className="cart-item-info">
-                  <h3>{product.name}</h3>
+                  <Link
+                    href={`/products/${product.id}`}
+                    onClick={onClose}
+                  >
+                    <h3>{product.name}</h3>
+                  </Link>
+
+                  <span className="rating-note">
+                    {product.brand}
+                  </span>
+
+                  <p
+                    className="rating-note"
+                    style={{
+                      marginTop: "5px",
+                    }}
+                  >
+                    単価：{formatPrice(product.price)}
+                  </p>
 
                   <strong>
-                    {formatPrice(
-                      product.price * cart[product.id]
-                    )}
+                    {formatPrice(subtotal)}
                   </strong>
 
                   <div className="quantity-control">
                     <button
+                      type="button"
                       aria-label={`${product.name}の数量を減らす`}
                       onClick={() =>
-                        removeFromCart(product.id)
+                        handleDecrease(product.id)
                       }
                     >
                       <Minus size={15} />
                     </button>
 
-                    <span>{cart[product.id]}</span>
+                    <span aria-live="polite">
+                      {quantity}
+                    </span>
 
                     <button
+                      type="button"
                       aria-label={`${product.name}の数量を増やす`}
-                      disabled={
-                        cart[product.id] >= product.stock
-                      }
+                      disabled={stockLimit}
                       onClick={() =>
-                        addToCart(product.id)
+                        handleIncrease(product.id)
                       }
                     >
                       <Plus size={15} />
@@ -107,30 +181,47 @@ export default function CartDrawer({ onClose }: Props) {
                   </div>
 
                   <button
+                    type="button"
                     className="delete-item-button"
                     aria-label={`${product.name}を削除`}
                     onClick={() =>
-                      deleteFromCart(product.id)
+                      handleDelete(product.id)
                     }
                   >
                     <Trash2 size={16} />
                   </button>
 
-                  {cart[product.id] >= product.stock && (
+                  {stockLimit && (
                     <p className="stock-limit">
                       在庫上限に達しました
                     </p>
                   )}
                 </div>
               </div>
-            ))
+            );
+          })
         )}
       </div>
+
+      {message && (
+        <p
+          className="stock-limit"
+          role="status"
+          style={{
+            padding: "12px 20px",
+          }}
+        >
+          {message}
+        </p>
+      )}
 
       <div className="drawer-footer">
         <div className="cart-total">
           <span>商品合計</span>
-          <strong>{formatPrice(cartTotal)}</strong>
+
+          <strong aria-live="polite">
+            {formatPrice(cartTotal)}
+          </strong>
         </div>
 
         <p>
@@ -138,6 +229,7 @@ export default function CartDrawer({ onClose }: Props) {
         </p>
 
         <button
+          type="button"
           className="primary-button"
           onClick={onClose}
         >

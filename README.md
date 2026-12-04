@@ -1,54 +1,53 @@
 # NEXORA Commerce
 
-Modern Full-Stack E-Commerce Platform
+> Discover more. Live better.
 
-![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
-![React](https://img.shields.io/badge/React-19.3.0-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
-![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2D3748)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4)
-![Status](https://img.shields.io/badge/Status-In_Development-orange)
+就職活動用のポートフォリオとして個人開発している、
+フルスタックECプラットフォームです。
 
-## Overview
+実務を意識したシステム設計、データベース管理、
+API開発、ユーザーインターフェース、品質管理、
+セキュリティ対策に取り組んでいます。
 
-NEXORA Commerceは、実務を想定して設計・開発している
-フルスタックECサイトです。
+---
 
-フロントエンド、バックエンド、データベース、
-認証、決済、管理者機能までを段階的に実装し、
-保守性・拡張性・セキュリティを意識した
-システム構築を目指しています。
+## Project Overview
 
-## Development Goals
+NEXORA Commerceは、商品の検索・閲覧・比較から
+カート管理までを提供するECサイトです。
 
-- 実務を想定したECシステムの構築
-- フルスタック開発技術の習得
-- レスポンシブUI・UXの設計
-- データベース設計とデータ整合性の確保
-- 安全な認証・決済システムの実装
-- GitHubを利用した開発フローの実践
-- テスト・CI/CDによる品質管理
+単なるWebサイト制作ではなく、
+保守性・拡張性・データ整合性を重視した
+アプリケーション開発を目的としています。
+
+現在は商品カタログ機能の開発を完了し、
+認証・注文・決済・管理機能への拡張を予定しています。
+
+## Repository
+
+https://github.com/ProdLaser/nexora-commerce
+
+公開デモサイト：準備中
 
 ## Technology Stack
 
-| Layer | Technology |
+| Category | Technology |
 | --- | --- |
-| Frontend | Next.js / React |
+| Frontend | React 19 |
+| Framework | Next.js 16 / App Router |
 | Language | TypeScript |
 | Styling | Tailwind CSS / CSS |
-| Backend | Next.js（API実装予定） |
+| Backend | Next.js Route Handlers |
+| API | REST API |
 | Database | PostgreSQL 17 |
 | ORM | Prisma 7 |
-| Database Driver | node-postgres |
+| Runtime | Node.js |
 | Icons | Lucide React |
-| Runtime | Node.js 24 |
-| Package Manager | npm |
+| Testing | Node.js / Assert / Fetch |
 | Code Quality | ESLint / TypeScript |
 | Version Control | Git / GitHub |
-| Authentication | Auth.js（予定） |
-| Payment | Stripe Test Mode（予定） |
-| Deployment | Vercel（予定） |
+| Development Environment | VS Code / macOS |
+| Deployment | Vercel / Neon（予定） |
 
 ## Implemented Features
 
@@ -56,56 +55,86 @@ NEXORA Commerceは、実務を想定して設計・開発している
 
 - レスポンシブデザイン
 - 商品一覧表示
+- 商品詳細ページ
 - 商品検索
-- カテゴリーフィルタリング
-- 商品の並び替え
-- お気に入り機能
-- 在庫切れ表示
-
-### Product Details
-
-- 動的ルーティング
-- 商品詳細情報
-- 商品仕様表示
-- 数量選択
-- 在庫数に基づく数量制限
-- 関連商品表示
-- 商品別SEOメタデータ
-- Loading UI
+- カテゴリー絞り込み
+- 価格帯絞り込み
+- 在庫状況絞り込み
+- 商品並び替え
+- ページネーション
+- 関連商品の表示
+- ローディング表示
+- 売り切れ商品の購入制限
 
 ### Shopping Cart
 
 - 商品追加・削除
-- 商品数量変更
-- 合計金額計算
-- 在庫数チェック
-- localStorageによる状態の永続化
+- 購入数量の増減
+- 商品単価・小計・合計金額の計算
+- 在庫数に基づく数量制限
+- お気に入り登録・解除
+- LocalStorageによる状態保持
+- 保存データの形式検証
+- 非公開商品の表示対象からの除外
 
-### Database
+### Backend
 
-- PostgreSQL接続
-- Prisma ORM導入
-- Category / Productモデル
-- リレーショナルデータベース設計
-- マイグレーション管理
-- 初期データ登録
-- 重複登録防止
-- トランザクション処理
-- CHECK制約によるデータ検証
+- PostgreSQLによる商品データ管理
+- Prisma ORMによるDBアクセス
+- Repositoryパターン
+- REST APIによる商品情報提供
+- リクエストパラメーター検証
+- ページネーション
+- データベース制約
+- HTTPステータスコードに基づく例外処理
 
-現在、データベースには5カテゴリー・6商品を
-初期データとして登録しています。
+### Error Handling
 
-Webサイトの商品表示は固定データを使用しており、
-データベースとの連携は次の開発フェーズで実装します。
+- グローバルエラー画面
+- ページ単位のエラー画面
+- 独自の404ページ
+- APIエラーレスポンス
+- 通信エラー時の再試行
+- データベース接続障害への対応
+- 内部エラー情報の非公開化
 
-## Database Architecture
+### SEO
+
+- 商品別メタデータ
+- 動的ページタイトル
+- 商品別Description
+- Open Graph
+- Twitter Card
+- Not Foundページのnoindex設定
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Browser] --> B[Next.js App Router]
+    B --> C[Server Components]
+    B --> D[Client Components]
+    D --> E[REST API]
+    C --> F[Repository Layer]
+    E --> F
+    F --> G[Prisma ORM]
+    G --> H[(PostgreSQL)]
+    C --> I[Catalog Context]
+    I --> D
+    D --> J[Shopping Cart Store]
+    J --> K[LocalStorage]
+```
+
+責務を分離することで、
+UI・API・データアクセス処理を独立して管理しています。
+
+## Database Design
 
 ```mermaid
 erDiagram
-    Category ||--o{ Product : contains
+    CATEGORY ||--o{ PRODUCT : contains
 
-    Category {
+    CATEGORY {
         int id PK
         string name UK
         string slug UK
@@ -113,7 +142,7 @@ erDiagram
         datetime updatedAt
     }
 
-    Product {
+    PRODUCT {
         int id PK
         string name
         string brand
@@ -135,14 +164,91 @@ erDiagram
 
 ### Database Constraints
 
-| Constraint | Validation |
+- 商品価格は0以上
+- 在庫数量は0以上
+- 評価値は0〜5
+- 通常価格は販売価格以上
+- 商品スペックはJSONオブジェクト
+- カテゴリーとの参照整合性
+- カテゴリー名・slugの一意性
+- 検索用インデックス
+
+## API Reference
+
+### Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/products` | 商品一覧取得 |
+| GET | `/api/products/[id]` | 商品詳細取得 |
+| GET | `/api/categories` | カテゴリー一覧取得 |
+
+### Product Query Parameters
+
+| Parameter | Description |
 | --- | --- |
-| Price | 0以上 |
-| Stock | 0以上 |
-| Rating | 0〜5 |
-| Original Price | 通常価格以上、またはNULL |
-| Specifications | JSONオブジェクト |
-| Category | 外部キーによる参照整合性 |
+| q | キーワード検索 |
+| category | カテゴリーslug |
+| minPrice | 最低価格 |
+| maxPrice | 最高価格 |
+| inStock | 在庫状況 |
+| sort | 並び替え |
+| page | ページ番号 |
+| limit | 1ページの商品数 |
+
+### Sort Options
+
+- `recommended`
+- `price-low`
+- `price-high`
+- `rating`
+- `newest`
+
+### Request Example
+
+```http
+GET /api/products?category=audio&sort=price-low&page=1&limit=6
+```
+
+### Response Example
+
+以下はレスポンス形式の説明用サンプルです。
+実際のAPIでは商品情報の各フィールドも返します。
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "Studio Pro Wireless",
+      "price": 29800,
+      "stock": 24
+    }
+  ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "limit": 6,
+    "totalPages": 1,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
+
+### HTTP Status Codes
+
+| Status | Description |
+| --- | --- |
+| 200 | 正常終了 |
+| 400 | 不正なリクエスト |
+| 404 | 商品が存在しない |
+| 500 | サーバー内部エラー |
+
+上記はAPIのステータスコードです。
+HTMLページのNot Found処理では、
+ストリーミングの状態によってHTTP 200になる場合があります。
 
 ## Project Structure
 
@@ -152,14 +258,18 @@ nexora-commerce/
 │   ├── migrations/
 │   ├── schema.prisma
 │   └── seed.ts
-├── public/
+├── scripts/
+│   └── test-catalog.mjs
 ├── src/
 │   ├── app/
+│   │   ├── api/
+│   │   │   ├── categories/
+│   │   │   └── products/
 │   │   ├── products/
 │   │   │   └── [id]/
-│   │   │       └── page.tsx
-│   │   ├── commerce.css
-│   │   ├── globals.css
+│   │   ├── error.tsx
+│   │   ├── global-error.tsx
+│   │   ├── not-found.tsx
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── components/
@@ -169,212 +279,248 @@ nexora-commerce/
 │   ├── generated/
 │   │   └── prisma/
 │   └── lib/
+│       ├── catalog-context.tsx
+│       ├── category-repository.ts
+│       ├── prisma.ts
+│       ├── product-query.ts
+│       ├── product-repository.ts
 │       ├── products.ts
-│       └── store.ts
+│       ├── store.ts
+│       └── use-product-search.ts
 ├── .env.example
 ├── .gitignore
-├── eslint.config.mjs
-├── next.config.ts
 ├── package.json
-├── package-lock.json
-├── prisma7.config.ts
-├── tsconfig.json
 └── README.md
 ```
 
-Prisma Clientは自動生成されるため、
-Gitの管理対象には含めていません。
+`src/generated/prisma/` は自動生成されるディレクトリです。
 
 ## Getting Started
 
-### 1. Requirements
+### Requirements
 
-動作確認済みの開発環境：
-
-- Node.js 24.22.3
-- npm 11.19.1
-- PostgreSQL 17.12
-- Prisma 7.10.1
+- Node.js
+- npm
+- PostgreSQL
 - Git
 
-### 2. Clone Repository
+開発環境ではNode.js 24およびPostgreSQL 17を使用しています。
+
+### Installation
 
 ```bash
 git clone https://github.com/ProdLaser/nexora-commerce.git
 cd nexora-commerce
 git switch develop
-```
-
-### 3. Install Dependencies
-
-```bash
 npm ci
 ```
 
-### 4. Create Local Database
-
-PostgreSQLを起動し、管理者権限を持つユーザーで
-以下のコマンドを実行します。
-
-```bash
-createuser -h 127.0.0.1 -p 5432 \
-  --pwprompt --createdb \
-  --no-superuser --no-createrole nexora_dev
-
-createdb -h 127.0.0.1 -p 5432 \
-  -O nexora_dev nexora_commerce
-```
-
-既にユーザーとデータベースが存在する場合は
-この手順を省略してください。
-
-開発用ユーザーのパスワード認証を有効にしてください。
-
-### 5. Environment Variables
+### Environment Variables
 
 ```bash
 cp .env.example .env
 ```
 
-.env内のYOUR_PASSWORDを
-自身のPostgreSQLパスワードに変更してください。
+PostgreSQLで開発用ユーザーと
+`nexora_commerce` データベースを作成してください。
 
-```dotenv
-DATABASE_URL="postgresql://nexora_dev:YOUR_PASSWORD@127.0.0.1:5432/nexora_commerce?schema=public"
+`.env` に接続情報を設定します。
+
+```env
+DATABASE_URL="postgresql://YOUR_USER:YOUR_PASSWORD@127.0.0.1:5432/nexora_commerce?schema=public"
 ```
 
-パスワードにURL予約文字を含む場合は、
-適切にパーセントエンコードしてください。
+実際の認証情報はGitHubに公開しないでください。
 
-### 6. Setup Database
+### Database Setup
 
 ```bash
 npm run db:generate
 npm run db:deploy
 npm run db:seed
+npm run db:status
 ```
 
-シードプログラムはローカル開発環境専用です。
+現在のseedスクリプトは、安全性を考慮して
+指定されたローカルデータベースへの接続に制限しています。
 
-### 7. Start Development Server
+### Development Server
 
 ```bash
 npm run dev
 ```
 
-Open:
-
 http://localhost:3000
 
-## Available Scripts
+### Production Build
 
-| Command | Description |
-| --- | --- |
-| npm run dev | 開発サーバー起動 |
-| npm run build | Prisma生成・本番ビルド |
-| npm run start | 本番サーバー起動 |
-| npm run lint | ESLint検査 |
-| npm run typecheck | TypeScript型検査 |
-| npm run db:generate | Prisma Client生成 |
-| npm run db:validate | Prismaスキーマ検証 |
-| npm run db:migrate | 開発用マイグレーション |
-| npm run db:deploy | 既存マイグレーション適用 |
-| npm run db:status | DB同期状況確認 |
-| npm run db:seed | 初期データ登録 |
-| npm run db:studio | Prisma Studio起動 |
+```bash
+npm run build
+npm run start -- --port 3002
+```
 
-## Quality Assurance
+http://localhost:3002
 
-2026-12-02時点のローカル検証結果：
+## Testing and Quality Assurance
 
-| Test | Result |
-| --- | --- |
-| Production Build | PASS |
-| TypeScript Type Check | PASS |
-| ESLint | PASS |
-| Prisma Schema Validation | PASS |
-| Migration Status | PASS |
-| Prisma Client Generation | PASS |
-| Database Connection | PASS |
-| Seed Execution | PASS |
-| Duplicate Seed Prevention | PASS |
-| Price Validation | PASS |
-| Stock Validation | PASS |
-| Rating Validation | PASS |
-| Original Price Validation | PASS |
-| JSON Object Validation | PASS |
-| npm audit | 0 vulnerabilities detected |
+### Test Results
 
-データベース制約の動作テストは、
-トランザクションとROLLBACKを利用して実施しました。
+| Test Category | Passed | Total |
+| --- | ---: | ---: |
+| API動作検証 | 74 | 74 |
+| 本番モード手動検証 | 14 | 14 |
+| DB更新反映検証 | 7 | 7 |
+| DB接続障害検証 | 5 | 5 |
+| サービス復旧検証 | 6 | 6 |
+| Total | 106 | 106 |
 
-現段階ではローカルでの検証結果です。
-自動テスト、CI/CD、E2Eテストは今後整備します。
+上記の主要項目から21項目を
+再実行可能な統合テストとして実装しています。
+
+これらは開発環境で実施した検証結果であり、
+すべての機能や例外を網羅するものではありません。
+
+### Automated Integration Tests
+
+正常なDBに接続した本番モードのサーバーを
+3002番ポートで起動してから実行してください。
+
+```bash
+npm run test:catalog
+```
+
+```text
+TOTAL:  21
+PASSED: 21
+FAILED: 0
+
+ALL CATALOG TESTS PASSED
+```
+
+別のサーバーを使用する場合：
+
+```bash
+TEST_BASE_URL=http://127.0.0.1:3000 npm run test:catalog
+```
+
+テストは初期登録された商品データを前提としています。
+
+### Quality Checks
+
+```bash
+npm run typecheck
+npm run lint -- --max-warnings=0
+npm run db:validate
+npm run db:status
+npm audit
+npm run build
+```
+
+2026年12月4日の開発環境での検証結果：
+
+- TypeScriptエラー：0件
+- ESLintエラー：0件
+- ESLint警告：0件
+- npm audit検出脆弱性：0件
+- 本番用ビルド：成功
 
 ## Security
 
-- 環境変数による認証情報管理
-- .envファイルのGit管理除外
-- 開発用データベースユーザーの分離
-- データベース制約による不正データの拒否
-- 外部キーによる参照整合性
-- npm auditによる依存関係の脆弱性検査
-- シードプログラムのローカル環境チェック
+現在実装している基本的なセキュリティ対策：
 
-本番環境のセキュリティ対策については、
-認証・決済・デプロイの各フェーズで実装予定です。
+- 環境変数によるDB接続情報管理
+- 機密情報を含む.envのGit管理除外
+- サーバー専用DB接続モジュール
+- Prisma ORMによるデータアクセス
+- API入力値検証
+- 商品IDの範囲検証
+- 検索パラメーターの制限
+- 内部エラー情報の非公開化
+- APIキャッシュ制御
+- データベース制約
+- 依存パッケージの脆弱性検査
+
+認証・認可・決済処理・レート制限などは
+今後の実装および検証対象です。
 
 ## Git Workflow
 
 ```mermaid
-gitGraph
-    commit
-    branch develop
-    checkout develop
-    branch feature/storefront
-    checkout feature/storefront
-    commit
-    checkout develop
-    merge feature/storefront
-    branch feature/product-detail
-    checkout feature/product-detail
-    commit
-    checkout develop
-    merge feature/product-detail
-    branch feature/database
-    checkout feature/database
-    commit
+flowchart LR
+    A[main] --> B[develop]
+    B --> C[feature/storefront]
+    B --> D[feature/product-detail]
+    B --> E[feature/database]
+    B --> F[feature/catalog-api]
+    C --> B
+    D --> B
+    E --> B
+    F --> B
 ```
 
-| Branch | Purpose |
-| --- | --- |
-| main | 安定版管理 |
-| develop | 開発統合 |
-| feature/* | 機能単位の開発 |
+機能ごとにブランチを作成し、
+Pull Requestを通して変更内容を管理しています。
+
+- main：リリース用
+- develop：開発統合用
+- feature/*：機能開発用
 
 ## Development Roadmap
 
-- [x] Phase 01 - Storefront
-- [x] Phase 02 - Product Details & Shopping Cart
-- [x] Phase 03 - Database Infrastructure
-- [ ] Phase 04 - Product API & Database Integration
-- [ ] Phase 05 - Authentication & User Management
-- [ ] Phase 06 - Order Management & Stripe Payment
-- [ ] Phase 07 - Admin Dashboard
-- [ ] Phase 08 - Automated Testing & CI/CD
-- [ ] Phase 09 - Production Deployment
+| Phase | Description | Status |
+| --- | --- | --- |
+| 01 | ストアフロント開発 | Completed |
+| 02 | 商品詳細・カート開発 | Completed |
+| 03 | PostgreSQL・Prisma導入 | Completed |
+| 04 | REST API・DB連携 | Final Review |
+| 05 | クラウドDB・デモサイト公開 | Planned |
+| 06 | ユーザー認証・認可 | Planned |
+| 07 | 注文・決済システム | Planned |
+| 08 | 管理者ダッシュボード | Planned |
+| 09 | CI/CD・テスト拡充 | Planned |
+| 10 | 本番運用・セキュリティ強化 | Planned |
 
-## Developer
+## Engineering Focus
 
-GitHub: [ProdLaser](https://github.com/ProdLaser)
+本プロジェクトでは以下を重視しています。
 
-## Project Status
+- 責務分離による保守性の向上
+- 型安全なアプリケーション設計
+- データベースの整合性
+- ユーザー体験の向上
+- 例外発生時の適切な処理
+- テストによる品質の担保
+- Gitを活用した開発履歴管理
+- 将来的な機能拡張への対応
 
-Currently under active development.
+## Current Limitations
 
-本プロジェクトは、ソフトウェアエンジニアとしての
-技術力向上および就職活動用ポートフォリオを目的とした
-個人開発プロジェクトです。
+- 現在はデモ用ECサイトです。
+- 実際の商品購入・決済はできません。
+- ユーザー認証は未実装です。
+- カート情報はブラウザに保存しています。
+- 在庫は取得済みの商品データに基づいて検証しています。
+- 決済時の在庫確保や注文トランザクションは未実装です。
+- カタログ全体の取得は小規模な商品構成を前提としています。
+- 新規環境でのセットアップ再現性は今後も検証します。
+- 公開環境での動作検証は今後実施します。
 
-実際の商品販売・決済を目的とした
-商用サービスではありません。
+## Author
+
+田渕 雄椰
+
+京都デザイン＆テクノロジー専門学校
+デジタルクリエイター科 ITプログラマー専攻
+
+Software Engineer / Student Developer
+
+GitHub:
+https://github.com/ProdLaser
+
+---
+
+NEXORA Commerce
+
+Personal Software Engineering Portfolio Project
+
+Copyright © 2026 NEXORA Commerce.

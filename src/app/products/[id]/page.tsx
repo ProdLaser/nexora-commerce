@@ -1,36 +1,102 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import ProductDetail from "@/components/ProductDetail";
-import { products, getProduct } from "@/lib/products";
+
+import {
+  getCatalogProductById,
+} from "@/lib/product-repository";
 
 type Props = {
-  params: Promise<{ id: string }>;
+  params: Promise<{
+    id: string;
+  }>;
 };
 
-export function generateStaticParams() {
-  return products.map((product) => ({
-    id: String(product.id),
-  }));
+const MAX_PRODUCT_ID = 2147483647;
+
+function parseProductId(
+  value: string
+): number | null {
+  if (!/^[1-9]\d*$/.test(value)) {
+    return null;
+  }
+
+  const id = Number(value);
+
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    id > MAX_PRODUCT_ID
+  ) {
+    return null;
+  }
+
+  return id;
 }
+
+const loadProduct = cache(
+  async (id: number) => {
+    await connection();
+
+    return getCatalogProductById(id);
+  }
+);
 
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { id } = await params;
 
-  const product = getProduct(Number(id));
+  const productId = parseProductId(id);
 
-  if (!product || String(product.id) !== id) {
+  if (productId === null) {
     return {
       title: "商品が見つかりません | NEXORA",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const product = await loadProduct(productId);
+
+  if (!product) {
+    return {
+      title: "商品が見つかりません | NEXORA",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
   return {
     title: `${product.name} | NEXORA`,
     description: product.description,
+
+    openGraph: {
+      title: `${product.name} | NEXORA`,
+      description: product.description,
+      siteName: "NEXORA Commerce",
+      type: "website",
+      locale: "ja_JP",
+    },
+
+    twitter: {
+      card: "summary",
+      title: `${product.name} | NEXORA`,
+      description: product.description,
+    },
+
+    robots: {
+      index: true,
+      follow: true,
+    },
   };
 }
 
@@ -61,7 +127,9 @@ function ProductLoading() {
         <section className="detail-grid">
           <div
             className="detail-visual animate-pulse"
-            style={{ backgroundColor: "#e5e6e9" }}
+            style={{
+              backgroundColor: "#e5e6e9",
+            }}
           />
 
           <div className="detail-info">
@@ -69,7 +137,9 @@ function ProductLoading() {
               NEXORA COLLECTION
             </div>
 
-            <h1>商品情報を読み込み中...</h1>
+            <h1>
+              商品情報を読み込み中...
+            </h1>
 
             <div
               className="animate-pulse"
@@ -82,8 +152,11 @@ function ProductLoading() {
               }}
             />
 
-            <p className="detail-description">
-              商品データを取得しています。
+            <p
+              className="detail-description"
+              role="status"
+            >
+              最新の商品データを取得しています。
             </p>
           </div>
         </section>
@@ -92,12 +165,20 @@ function ProductLoading() {
   );
 }
 
-async function ProductContent({ params }: Props) {
+async function ProductContent({
+  params,
+}: Props) {
   const { id } = await params;
 
-  const product = getProduct(Number(id));
+  const productId = parseProductId(id);
 
-  if (!product || String(product.id) !== id) {
+  if (productId === null) {
+    notFound();
+  }
+
+  const product = await loadProduct(productId);
+
+  if (!product) {
     notFound();
   }
 
@@ -109,7 +190,9 @@ async function ProductContent({ params }: Props) {
   );
 }
 
-export default function ProductPage({ params }: Props) {
+export default function ProductPage({
+  params,
+}: Props) {
   return (
     <Suspense fallback={<ProductLoading />}>
       <ProductContent params={params} />

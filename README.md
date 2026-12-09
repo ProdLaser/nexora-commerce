@@ -1,4 +1,4 @@
-# NEXORA Commerce
+ここここ# NEXORA Commerce
 
 > Discover more. Live better.
 
@@ -27,7 +27,8 @@ NEXORA Commerceは、商品の検索・閲覧・比較から
 
 https://github.com/ProdLaser/nexora-commerce
 
-公開デモサイト：準備中
+公開デモサイト:
+https://nexora-commerce-two.vercel.app
 
 ## Technology Stack
 
